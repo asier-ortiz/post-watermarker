@@ -65,13 +65,15 @@ for filename in os.listdir(INPUT_FOLDER):
             img_h - logo_target_height - OFFSET_PIXELS
         )
 
-        # Paste the rounded logo onto the image
-        img.paste(logo_rounded, position, logo_rounded)
+        # Blend the rounded logo over the image. alpha_composite, not paste: paste with a mask
+        # also lowers the image's own alpha under the logo (to 201), which left the circle
+        # see-through and grey wherever the picture was shown on a light background.
+        img.alpha_composite(logo_rounded, dest=position)
 
-        # Save as .png
+        # Save as .png (opaque: the covers have no transparency of their own)
         output_filename = os.path.splitext(filename)[0] + ".png"
         output_path = os.path.join(OUTPUT_FOLDER, output_filename)
-        img.save(output_path, "PNG")
+        img.convert("RGB").save(output_path, "PNG")
 
 # Remove the temporary logo file
 os.remove(logo_png_path)
